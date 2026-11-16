@@ -8,6 +8,13 @@
     "test": "node test.js",
     "security:check": "node scripts/security-guard.js"
   },
-  "keywords": ["clima", "meteorologia", "inmet", "defesa-civil", "agro", "ponte"],
+  "keywords": [
+    "clima",
+    "meteorologia",
+    "inmet",
+    "defesa-civil",
+    "agro",
+    "ponte"
+  ],
   "license": "MIT"
 }
