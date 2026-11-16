@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clima &amp; Defesa Civil Pro Studio • 5.570 Cidades, INMET &amp; Agro • Ponte API</title>
+  <link rel="stylesheet" href="ponte-suite.css">
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('ponte.theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <script defer src="ponte-icons.js"></script>
+</head>
+<body>
+  <header class="ponte-header">
+    <div class="ponte-header-inner">
+      <div class="ponte-brand-block">
+        <a class="ponte-brand" href="https://ponte-marketplace.maputo2.workers.dev/#catalogo">
+          <svg class="ponte-brand-logo" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#a3e635"/><path d="M12 28V12L28 20L12 28Z" fill="#0c1715"/></svg>
+          <div class="ponte-brand-copy"><strong>ponte</strong><small>API MARKET · OZPRO</small></div>
+        </a>
+        <div class="ponte-breadcrumb">
+          <a href="https://ponte-marketplace.maputo2.workers.dev/#catalogo">Workspace</a>
+          <span>/</span>
+          <strong>Clima &amp; Defesa Civil Pro Studio</strong>
+        </div>
+      </div>
+      <div class="ponte-topbar-actions">
+        <span class="ponte-status-edge"><span class="ponte-status-dot"></span> INMET Anycast &lt;2ms</span>
+        <a href="https://ponte-marketplace.maputo2.workers.dev/#catalogo" class="ponte-btn-marketplace">Marketplace</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ponte-container">
+    <div class="ponte-hero">
+      <div class="ponte-badges-bar">
+        <span class="ponte-badge mint">● 5.570 Municípios IBGE</span>
+        <span class="ponte-badge amber">⚠️ Alertas Severos Defesa Civil / INMET</span>
+        <span class="ponte-badge blue">🌱 Telemetria Agrícola &amp; Logística</span>
+      </div>
+      <h1>Clima, INMET &amp; Defesa Civil Pro Studio</h1>
+      <p>Previsão meteorológica em tempo real por código IBGE ou nome da cidade, alertas severos da Defesa Civil para frotas de caminhões e janela de pulverização para o agronegócio.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:start;">
+      <div class="ponte-card">
+        <div class="ponte-card-title"><h3>Estação Meteorológica &amp; Alertas</h3></div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="text" id="cidadeInput" class="ponte-input" value="São Paulo" style="flex:1;" />
+          <button class="ponte-btn ponte-btn-primary" onclick="consultar()">Consultar</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+          <button class="ponte-btn ponte-btn-secondary ponte-btn-sm" onclick="setCid('São Paulo')">São Paulo (SP)</button>
+          <button class="ponte-btn ponte-btn-secondary ponte-btn-sm" onclick="setCid('Curitiba')">Curitiba (PR)</button>
+          <button class="ponte-btn ponte-btn-secondary ponte-btn-sm" onclick="setCid('Rio de Janeiro')">Rio de Janeiro (RJ)</button>
+          <button class="ponte-btn ponte-btn-secondary ponte-btn-sm" onclick="setCid('Porto Alegre')">Porto Alegre (RS)</button>
+        </div>
+        <div id="climaCard"></div>
+      </div>
+
+      <div class="ponte-card">
+        <div class="ponte-card-title"><h3>Payload JSON Meteorológico</h3></div>
+        <pre id="jsonOutput" style="background:#030712;padding:14px;border-radius:8px;color:#a5f3fc;font-family:var(--font-mono);font-size:12px;max-height:420px;overflow-y:auto;white-space:pre-wrap;"></pre>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { ClimaPro } from './clima-pro.js';
+
+    window.setCid = function(c) {
+      document.getElementById('cidadeInput').value = c;
+      window.consultar();
+    };
+
+    window.consultar = function() {
+      const c = document.getElementById('cidadeInput').value.trim();
+      const res = ClimaPro.consultarClimaCidade(c);
+      document.getElementById('jsonOutput').textContent = JSON.stringify(res, null, 2);
+      document.getElementById('climaCard').innerHTML = `
+        <div style="background:var(--paper-elevated);padding:16px;border-radius:10px;border:1px solid var(--line);">
+          <div style="font-size:12px;color:var(--muted);">IBGE ${res.ibge} • ${res.cidade}/${res.uf}</div>
+          <div style="font-size:28px;font-weight:900;color:var(--mint);margin:4px 0;">${res.tempC}°C <span style="font-size:13px;color:var(--muted);font-weight:500;">(Sensação ${res.sensacaoC}°C)</span></div>
+          <div style="font-size:13px;color:var(--ink);margin-bottom:8px;">${res.condicao}</div>
+          <div style="font-size:11.5px;color:#f59e0b;font-weight:700;">Alerta Defesa Civil: ${res.alertaInmet}</div>
+        </div>
+      `;
+    };
+
+    window.consultar();
+  </script>
+</body>
+</html>
