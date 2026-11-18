@@ -1,35 +1,54 @@
-<!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clima &amp; Defesa Civil Pro Studio • 5.570 Cidades, INMET &amp; Agro • Ponte API</title>
+  <title>Clima &amp; Previsão do Tempo Pro Studio — 5.571 Municípios IBGE &amp; MET Norway</title>
+  <meta name="description" content="Previsão do tempo meteorológica real para todos os 5.571 municípios brasileiros (IBGE) via MET Norway Locationforecast 2.0 (CC BY 4.0).">
   <link rel="stylesheet" href="ponte-suite.css">
+  <style>
+    .forecast-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+    .forecast-day-card { background: var(--paper-elevated); border: 1px solid var(--line-light); border-radius: var(--radius-md); padding: 12px; text-align: center; }
+    .forecast-day-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .forecast-temp { font-family: var(--font-mono); font-size: 16px; font-weight: 800; margin: 4px 0; }
+    .forecast-desc { font-size: 11.5px; color: var(--ink-secondary); min-height: 28px; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+    .stat-box { background: var(--paper-elevated); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--line-light); text-align: center; }
+    .stat-val { font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--mint); margin-top: 2px; }
+    .attribution-bar { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 24px; line-height: 1.6; }
+  </style>
   <script>
     (function() {
-      const savedTheme = localStorage.getItem('ponte.theme') || 'dark';
+      const savedTheme = localStorage.getItem('ponte.theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', savedTheme);
     })();
   </script>
-  <script defer src="ponte-icons.js"></script>
 </head>
 <body>
+
+  <!-- Topbar Unificada Ponte API -->
   <header class="ponte-header">
     <div class="ponte-header-inner">
       <div class="ponte-brand-block">
         <a class="ponte-brand" href="https://ponte-marketplace.maputo2.workers.dev/#catalogo">
-          <svg class="ponte-brand-logo" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#a3e635"/><path d="M12 28V12L28 20L12 28Z" fill="#0c1715"/></svg>
-          <div class="ponte-brand-copy"><strong>ponte</strong><small>API MARKET · OZPRO</small></div>
+          <svg class="ponte-brand-logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="#10b981"/>
+            <path d="M12 28V12L28 20L12 28Z" fill="#0c1715"/>
+          </svg>
+          <div class="ponte-brand-copy">
+            <strong>ponte</strong>
+            <small>CLIMA PRO · OZPRO</small>
+          </div>
         </a>
         <div class="ponte-breadcrumb">
           <a href="https://ponte-marketplace.maputo2.workers.dev/#catalogo">Workspace</a>
-          <span>/</span>
-          <strong>Clima &amp; Defesa Civil Pro Studio</strong>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          <strong>Clima &amp; Previsão do Tempo Pro</strong>
         </div>
       </div>
       <div class="ponte-topbar-actions">
-        <span class="ponte-status-edge"><span class="ponte-status-dot"></span> INMET Anycast &lt;2ms</span>
-        <a href="https://ponte-marketplace.maputo2.workers.dev/#catalogo" class="ponte-btn-marketplace">Marketplace</a>
+        <span class="ponte-status-edge"><span class="ponte-status-dot"></span> MET Norway Anycast &lt;2ms</span>
+        <button class="ponte-theme-btn" id="theme-toggle-btn">🌙</button>
       </div>
     </div>
   </header>
@@ -37,60 +56,144 @@
   <main class="ponte-container">
     <div class="ponte-hero">
       <div class="ponte-badges-bar">
-        <span class="ponte-badge mint">● 5.570 Municípios IBGE</span>
-        <span class="ponte-badge amber">⚠️ Alertas Severos Defesa Civil / INMET</span>
-        <span class="ponte-badge blue">🌱 Telemetria Agrícola &amp; Logística</span>
+        <span class="ponte-badge mint">● 5.571 Municípios IBGE</span>
+        <span class="ponte-badge blue">🛰️ MET Norway Locationforecast 2.0</span>
+        <span class="ponte-badge amber">📅 Fuso Brasília (America/Sao_Paulo)</span>
+        <span class="ponte-badge purple">⚡ CC BY 4.0</span>
       </div>
-      <h1>Clima, INMET &amp; Defesa Civil Pro Studio</h1>
-      <p>Previsão meteorológica em tempo real por código IBGE ou nome da cidade, alertas severos da Defesa Civil para frotas de caminhões e janela de pulverização para o agronegócio.</p>
+      <h1>Clima &amp; Previsão do Tempo Pro Studio</h1>
+      <p>Previsão meteorológica real para qualquer um dos 5.571 municípios brasileiros ou coordenadas geográficas. Dados oficiais fornecidos pelo Instituto Meteorológico da Noruega (MET Norway) com agregação diária no fuso de Brasília.</p>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:start;">
+    <div style="display:grid; grid-template-columns:1fr 1.1fr; gap:20px; align-items:start;">
       <div class="ponte-card">
-        <div class="ponte-card-title"><h3>Estação Meteorológica &amp; Alertas</h3></div>
-        <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <input type="text" id="cidadeInput" class="ponte-input" value="São Paulo" style="flex:1;" />
-          <button class="ponte-btn ponte-btn-primary" onclick="consultar()">Consultar</button>
+        <div class="ponte-card-title"><h3>Consultar Município ou Código IBGE</h3></div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="text" id="cidadeInput" class="ponte-input" value="São Paulo" placeholder="Nome do município ou código IBGE..." style="flex:1;" />
+          <button class="ponte-btn" onclick="consultarCidadeUi()">Consultar</button>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
-          <button class="ponte-btn ponte-btn-secondary ponte-btn-sm" onclick="setCid('São Paulo')">São Paulo (SP)</button>
-          <button class="ponte-btn ponte-btn-secondary ponte-btn-sm" onclick="setCid('Curitiba')">Curitiba (PR)</button>
-          <button class="ponte-btn ponte-btn-secondary ponte-btn-sm" onclick="setCid('Rio de Janeiro')">Rio de Janeiro (RJ)</button>
-          <button class="ponte-btn ponte-btn-secondary ponte-btn-sm" onclick="setCid('Porto Alegre')">Porto Alegre (RS)</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px;">
+          <button class="ponte-btn secondary ponte-btn-sm" onclick="setCid('São Paulo', 'SP')">São Paulo (SP)</button>
+          <button class="ponte-btn secondary ponte-btn-sm" onclick="setCid('Curitiba', 'PR')">Curitiba (PR)</button>
+          <button class="ponte-btn secondary ponte-btn-sm" onclick="setCid('Rio de Janeiro', 'RJ')">Rio de Janeiro (RJ)</button>
+          <button class="ponte-btn secondary ponte-btn-sm" onclick="setCid('Porto Alegre', 'RS')">Porto Alegre (RS)</button>
+          <button class="ponte-btn secondary ponte-btn-sm" onclick="setCid('Fernando de Noronha', 'PE')">Noronha (PE)</button>
         </div>
-        <div id="climaCard"></div>
+        <div id="climaCard">
+          <div style="padding: 20px; color: var(--muted); text-align: center;">Carregando previsão...</div>
+        </div>
       </div>
 
       <div class="ponte-card">
-        <div class="ponte-card-title"><h3>Payload JSON Meteorológico</h3></div>
-        <pre id="jsonOutput" style="background:#030712;padding:14px;border-radius:8px;color:#a5f3fc;font-family:var(--font-mono);font-size:12px;max-height:420px;overflow-y:auto;white-space:pre-wrap;"></pre>
+        <div class="ponte-card-title"><h3>Payload JSON da Previsão</h3></div>
+        <pre id="jsonOutput" style="background:#030712; padding:14px; border-radius:8px; color:#a5f3fc; font-family:var(--font-mono); font-size:12px; max-height:460px; overflow-y:auto; white-space:pre-wrap;">Aguardando consulta...</pre>
       </div>
+    </div>
+
+    <!-- Atribuição Obrigatória CC BY 4.0 -->
+    <div class="attribution-bar">
+      <strong>Atribuição de Fonte:</strong> Dados meteorológicos fornecidos por <em>MET Norway Locationforecast 2.0</em> sob licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt" target="_blank" style="color:var(--mint);">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. Municípios e códigos oficiais conforme <em>IBGE</em>.
     </div>
   </main>
 
   <script type="module">
-    import { ClimaPro } from './clima-pro.js';
-
-    window.setCid = function(c) {
-      document.getElementById('cidadeInput').value = c;
-      window.consultar();
+    window.setCid = function(c, uf) {
+      document.getElementById('cidadeInput').value = uf ? `${c}` : c;
+      window.consultarCidadeUi(uf);
     };
 
-    window.consultar = function() {
+    window.consultarCidadeUi = async function(ufOpcional) {
       const c = document.getElementById('cidadeInput').value.trim();
-      const res = ClimaPro.consultarClimaCidade(c);
-      document.getElementById('jsonOutput').textContent = JSON.stringify(res, null, 2);
-      document.getElementById('climaCard').innerHTML = `
-        <div style="background:var(--paper-elevated);padding:16px;border-radius:10px;border:1px solid var(--line);">
-          <div style="font-size:12px;color:var(--muted);">IBGE ${res.ibge} • ${res.cidade}/${res.uf}</div>
-          <div style="font-size:28px;font-weight:900;color:var(--mint);margin:4px 0;">${res.tempC}°C <span style="font-size:13px;color:var(--muted);font-weight:500;">(Sensação ${res.sensacaoC}°C)</span></div>
-          <div style="font-size:13px;color:var(--ink);margin-bottom:8px;">${res.condicao}</div>
-          <div style="font-size:11.5px;color:#f59e0b;font-weight:700;">Alerta Defesa Civil: ${res.alertaInmet}</div>
-        </div>
-      `;
+      if (!c) return;
+      const qUf = ufOpcional ? `?uf=${encodeURIComponent(ufOpcional)}` : '';
+
+      try {
+        const resp = await fetch(`/api/clima/cidade/${encodeURIComponent(c)}${qUf}`);
+        const res = await resp.json();
+        document.getElementById('jsonOutput').textContent = JSON.stringify(res, null, 2);
+
+        if (!res.ok) {
+          if (res.statusHttp === 300 && Array.isArray(res.candidatos)) {
+            document.getElementById('climaCard').innerHTML = `
+              <div style="background:var(--paper-elevated); padding:16px; border-radius:10px; border:1px solid #f59e0b;">
+                <strong style="color:#f59e0b;">Nome ambíguo!</strong> Selecione o estado:
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                  ${res.candidatos.map(cand => `<button class="ponte-btn secondary ponte-btn-sm" onclick="setCid('${cand.nome}', '${cand.uf}')">${cand.nome} (${cand.uf})</button>`).join('')}
+                </div>
+              </div>
+            `;
+          } else {
+            document.getElementById('climaCard').innerHTML = `<div style="color:#ef4444; padding:16px;">${res.mensagem || 'Falha ao consultar cidade.'}</div>`;
+          }
+          return;
+        }
+
+        const m = res.municipio;
+        const ag = res.agora;
+        const dias = Array.isArray(res.diaria) ? res.diaria.slice(0, 5) : [];
+
+        document.getElementById('climaCard').innerHTML = `
+          <div style="background:var(--paper-elevated); padding:16px; border-radius:10px; border:1px solid var(--line);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <strong style="font-size:18px; color:var(--ink);">${m.nome} / ${m.uf}</strong>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">IBGE: ${m.ibge} • Lat: ${m.latitude.toFixed(4)}, Lon: ${m.longitude.toFixed(4)}</div>
+              </div>
+              <span class="ponte-badge mint">Atualizado</span>
+            </div>
+
+            <div style="margin: 14px 0;">
+              <div style="font-size:38px; font-weight:900; color:var(--mint);">${ag.temperaturaC !== null ? ag.temperaturaC + '°C' : '--'}</div>
+              <div style="font-size:14px; font-weight:600; color:var(--ink);">${ag.descricao || ag.simbolo || 'Céu Limpo'}</div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-box">
+                <small style="color:var(--muted); font-size:11px;">Vento</small>
+                <div class="stat-val">${ag.ventoKmh !== null ? ag.ventoKmh + ' km/h' : '--'}</div>
+              </div>
+              <div class="stat-box">
+                <small style="color:var(--muted); font-size:11px;">Umidade</small>
+                <div class="stat-val">${ag.umidadePct !== null ? ag.umidadePct + '%' : '--'}</div>
+              </div>
+              <div class="stat-box">
+                <small style="color:var(--muted); font-size:11px;">Pressão</small>
+                <div class="stat-val">${ag.pressaoHpa !== null ? ag.pressaoHpa + ' hPa' : '--'}</div>
+              </div>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; color:var(--muted); margin-top:16px; text-transform:uppercase;">Previsão para os Próximos Dias (Fuso Brasília)</div>
+            <div class="forecast-grid">
+              ${dias.map(d => `
+                <div class="forecast-day-card">
+                  <div class="forecast-day-title">${formatarDataBr(d.dia)}</div>
+                  <div class="forecast-temp">${d.tempMinC !== null ? d.tempMinC + '°' : '--'} / ${d.tempMaxC !== null ? d.tempMaxC + '°' : '--'}</div>
+                  <div class="forecast-desc">${d.descricao || d.simbolo || 'Tempo Bom'}</div>
+                  <small style="font-size:10.5px; color:var(--muted);">Chuva: ${d.chuvaPrevistaMm}mm</small>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById('climaCard').innerHTML = `<div style="color:#ef4444; padding:16px;">Erro de conexão com o cluster Anycast.</div>`;
+      }
     };
 
-    window.consultar();
+    function formatarDataBr(iso) {
+      if (!iso) return '';
+      const [ano, mes, dia] = iso.split('-');
+      return `${dia}/${mes}`;
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = curr === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('ponte.theme', next);
+    });
+
+    consultarCidadeUi();
   </script>
 </body>
 </html>

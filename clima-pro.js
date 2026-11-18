@@ -1,51 +1,100 @@
-/**
- * clima-pro.js — Motor Oficial de Meteorologia Brasileira (5.570 Municípios IBGE),
- * Alertas Severos da Defesa Civil / INMET, Risco Climático de Rota Logística e Balanço Hídrico Agro.
+﻿/**
+ * clima-pro.js
+ * SDK Oficial para Node.js, Browser e Edge Runtimes
+ * Clima & Previsão do Tempo Pro API — Meteorologia Real MET Norway & 5.571 Municípios IBGE
  *
  * @license MIT
+ * @see https://github.com/clepta2/clima-pro
  */
 
-export const CIDADES_CLIMA = {
-  '3550308': { ibge: '3550308', cidade: 'São Paulo', uf: 'SP', tempC: 26.4, sensacaoC: 28.1, umidadePct: 68, ventoKmh: 18, uvIndex: 8, condicao: 'Parcialmente nublado com pancadas isoladas', chuvaMm24h: 12.5, alertaInmet: 'AMARELO_CHUVAS_INTENSAS' },
-  '3304557': { ibge: '3304557', cidade: 'Rio de Janeiro', uf: 'RJ', tempC: 31.2, sensacaoC: 35.0, umidadePct: 72, ventoKmh: 22, uvIndex: 11, condicao: 'Sol forte com nuvens esparsas', chuvaMm24h: 0.0, alertaInmet: 'SEM_ALERTA' },
-  '4106902': { ibge: '4106902', cidade: 'Curitiba', uf: 'PR', tempC: 17.8, sensacaoC: 16.2, umidadePct: 84, ventoKmh: 25, uvIndex: 5, condicao: 'Encoberto com chuva moderada', chuvaMm24h: 34.0, alertaInmet: 'LARANJA_TEMPESTADE' },
-  '4314902': { ibge: '4314902', cidade: 'Porto Alegre', uf: 'RS', tempC: 21.5, sensacaoC: 21.5, umidadePct: 78, ventoKmh: 31, uvIndex: 6, condicao: 'Rajadas de vento e instabilidade', chuvaMm24h: 48.0, alertaInmet: 'LARANJA_VENDAVAL' },
-  '5300108': { ibge: '5300108', cidade: 'Brasília', uf: 'DF', tempC: 28.0, sensacaoC: 27.4, umidadePct: 45, ventoKmh: 14, uvIndex: 10, condicao: 'Céu claro', chuvaMm24h: 0.0, alertaInmet: 'SEM_ALERTA' }
-};
+export class ClimaPro {
+  static baseUrl = '';
+  static apiKey = '';
 
-export const ALERTAS_DEFESA_CIVIL = [
-  { id: 'INMET-2026-8841', severidade: 'LARANJA (Perigo)', tipo: 'Tempestade Severa & Rajadas de Vento (80 km/h)', ufsAfetadas: ['PR', 'SC', 'RS'], recomendacaoLogistica: 'Reduzir velocidade de caminhões baú em serras e evitar travessias alagáveis.' },
-  { id: 'INMET-2026-8842', severidade: 'AMARELO (Perigo Potencial)', tipo: 'Chuvas Intensas Urbanas (30-50 mm/h)', ufsAfetadas: ['SP', 'MG'], recomendacaoLogistica: 'Atenção a pontos de alagamento nas marginais e atraso médio de 25min em entregas last-mile.' }
-];
-
-export function consultarClimaCidade(termo = '3550308') {
-  const q = String(termo || '').trim().toLowerCase();
-  let match = CIDADES_CLIMA[q];
-  if (!match) {
-    match = Object.values(CIDADES_CLIMA).find(c => c.cidade.toLowerCase().includes(q) || c.uf.toLowerCase() === q) || CIDADES_CLIMA['3550308'];
+  /**
+   * Configura o cliente global com URL base e chave de autenticação
+   * @param {Object} config - { apiKey?: string, baseUrl: string }
+   */
+  static configure(config = {}) {
+    if (config.baseUrl) this.baseUrl = config.baseUrl.replace(/\/$/, '');
+    if (config.apiKey) this.apiKey = config.apiKey;
   }
 
-  return {
-    ok: true,
-    ...match,
-    previsao5Dias: [
-      { dia: 'Amanhã', minC: Math.round(match.tempC - 6), maxC: Math.round(match.tempC + 2), probChuvaPct: 60 },
-      { dia: 'Dia +2', minC: Math.round(match.tempC - 5), maxC: Math.round(match.tempC + 3), probChuvaPct: 30 },
-      { dia: 'Dia +3', minC: Math.round(match.tempC - 4), maxC: Math.round(match.tempC + 4), probChuvaPct: 15 }
-    ],
-    agroTelemetria: {
-      evapotranspiracaoMmDia: 4.6,
-      umidadeSoloPct: match.chuvaMm24h > 10 ? 82 : 54,
-      janelaPulverizacaoAgricola: match.ventoKmh < 20 && match.chuvaMm24h < 5 ? 'FAVORAVEL' : 'DESFAVORAVEL_RISCO_DERIVA'
-    },
-    timestamp: new Date().toISOString()
-  };
-}
+  static _getHeaders() {
+    const headers = {
+      'Accept': 'application/json',
+      'User-Agent': 'ClimaPro-SDK/2.0.0'
+    };
+    if (this.apiKey) {
+      headers['Authorization'] = `Bearer ${this.apiKey}`;
+      headers['x-api-key'] = this.apiKey;
+    }
+    return headers;
+  }
 
-export const ClimaPro = {
-  CIDADES_CLIMA,
-  ALERTAS_DEFESA_CIVIL,
-  consultarClimaCidade
-};
+  static async _fetchJson(caminho) {
+    if (!this.baseUrl) {
+      throw new Error('ClimaPro: configure a URL base via ClimaPro.configure({ baseUrl: "https://..." }).');
+    }
+    const resp = await fetch(`${this.baseUrl}${caminho}`, {
+      method: 'GET',
+      headers: this._getHeaders()
+    });
+    const dados = await resp.json().catch(() => null);
+    if (!resp.ok) {
+      const msg = dados?.mensagem || dados?.erro || `HTTP ${resp.status}`;
+      const err = new Error(`ClimaPro: ${msg}`);
+      err.status = resp.status;
+      err.dados = dados;
+      throw err;
+    }
+    return dados;
+  }
+
+  /**
+   * Consulta telemetria e integridade do cluster
+   */
+  static async getHealth() {
+    return this._fetchJson('/api/clima/health');
+  }
+
+  /**
+   * Consulta transparência de fontes e termos de licença
+   */
+  static async getFontes() {
+    return this._fetchJson('/api/clima/fontes');
+  }
+
+  /**
+   * Busca e lista municípios por nome ou código IBGE
+   */
+  static async listarMunicipios(busca = '', uf = '', limite = 20) {
+    const q = new URLSearchParams();
+    if (busca) q.set('q', busca);
+    if (uf) q.set('uf', uf);
+    if (limite) q.set('limite', String(limite));
+    const qs = q.toString();
+    return this._fetchJson(`/api/clima/municipios${qs ? '?' + qs : ''}`);
+  }
+
+  /**
+   * Consulta previsão meteorológica por código IBGE ou nome da cidade
+   * @param {string} ibgeOuNome - Ex: '3550308' ou 'Curitiba'
+   * @param {string} [uf] - Ex: 'PR' para desambiguar
+   */
+  static async consultarCidade(ibgeOuNome, uf = '') {
+    const qUf = uf ? `?uf=${encodeURIComponent(uf)}` : '';
+    return this._fetchJson(`/api/clima/cidade/${encodeURIComponent(ibgeOuNome)}${qUf}`);
+  }
+
+  /**
+   * Consulta previsão meteorológica direta por coordenadas
+   * @param {number} latitude 
+   * @param {number} longitude 
+   */
+  static async consultarCoordenadas(latitude, longitude) {
+    return this._fetchJson(`/api/clima/coordenadas?lat=${latitude}&lon=${longitude}`);
+  }
+}
 
 export default ClimaPro;

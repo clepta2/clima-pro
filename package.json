@@ -1,20 +1,24 @@
-{
+﻿{
   "name": "clima-pro",
-  "version": "1.0.0",
-  "description": "API e SDK Oficial de Meteorologia Brasileira (5.570 Municípios IBGE), Alertas Severos da Defesa Civil / INMET e Telemetria Agrícola na Cloudflare Edge (<2ms).",
+  "version": "2.0.0",
+  "description": "API e SDK Oficial de Meteorologia e Previsão do Tempo para todos os 5.571 Municípios Brasileiros (IBGE) via MET Norway Locationforecast 2.0 (CC BY 4.0) na Cloudflare Edge Anycast (<2ms).",
   "type": "module",
   "main": "clima-pro.js",
   "scripts": {
     "test": "node test.js",
+    "build:db": "node scripts/build-municipios.mjs",
     "security:check": "node scripts/security-guard.js"
   },
   "keywords": [
     "clima",
+    "previsao-do-tempo",
     "meteorologia",
-    "inmet",
-    "defesa-civil",
-    "agro",
-    "ponte"
+    "met-norway",
+    "ibge",
+    "municipios",
+    "anycast",
+    "cloudflare-worker"
   ],
+  "author": "clepta2 <clepta2@gmail.com>",
   "license": "MIT"
 }

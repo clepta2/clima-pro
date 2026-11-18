@@ -1,4 +1,4 @@
-name = "clima-pro-api"
+﻿name = "clima-pro-api"
 main = "worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
@@ -7,6 +7,9 @@ workers_dev = true
 enabled = true
 
 [vars]
-SERVICE_NAME = "Clima, INMET & Defesa Civil Pro API"
+SERVICE_NAME = "Clima & Previsão do Tempo Pro API"
 ENVIRONMENT = "production"
-API_VERSION = "1.0.0"
+GITHUB_REPO = "clepta2/clima-pro"
+DOCS_URL = "https://github.com/clepta2/clima-pro"
+API_VERSION = "2.0.0"
+TOTAL_MUNICIPIOS = "5571"
