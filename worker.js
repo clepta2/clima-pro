@@ -9,6 +9,7 @@ import {
   buscarMunicipio,
   listarMunicipios,
   consultarPrevisaoMet,
+  renderizarIconeClimaSvg,
   ATRIBUICAO_MET
 } from './clima-engine.js';
 import { MUNICIPIOS_DB } from './municipios-db.js';
@@ -199,7 +200,23 @@ export default {
       });
     }
 
-    // 4. CONSULTA DIRETA POR COORDENADAS (/api/clima/coordenadas?lat=...&lon=...)
+    // 4. ÍCONE METEOROLÓGICO EM SVG NATIVO (/api/clima/icone/:simbolo.svg)
+    const matchIcone = path.match(/^\/api\/clima\/icone\/([a-zA-Z0-9_\-]+)\.svg$/i);
+    if (matchIcone) {
+      const simbolo = matchIcone[1];
+      const tamanho = url.searchParams.get('tamanho') || 64;
+      const svg = renderizarIconeClimaSvg(simbolo, tamanho);
+      return new Response(svg, {
+        headers: {
+          'Content-Type': 'image/svg+xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=86400',
+          ...CORS_HEADERS,
+          ...rateHeaders
+        }
+      });
+    }
+
+    // 5. CONSULTA DIRETA POR COORDENADAS (/api/clima/coordenadas?lat=...&lon=...)
     if (path === '/api/clima/coordenadas') {
       const lat = url.searchParams.get('lat');
       const lon = url.searchParams.get('lon');

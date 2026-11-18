@@ -168,8 +168,16 @@ const chamadasAntes = chamadasFetch;
 await worker.fetch(new Request('https://api.test/api/clima/cidade/Curitiba'), {}, {}, mockFetch);
 assert(chamadasFetch === chamadasAntes, 'Segunda consulta atendida pelo cache em memória');
 
-// ─── 6. AUDITORIA ESTÁTICA: ZERO DADOS INVENTADOS ───
-console.log('\n--- 6. Auditoria de Código de Produção (Zero Mock ou Dados Fixos) ---');
+// ─── 6. ÍCONES METEOROLÓGICOS SVG NATIVOS ───
+console.log('\n--- 6. Renderização de Ícones Meteorológicos SVG ---');
+const resIcone = await worker.fetch(new Request('https://api.test/api/clima/icone/partlycloudy_day.svg?tamanho=80'));
+assert(resIcone.status === 200, 'Rota /api/clima/icone/partlycloudy_day.svg responde 200');
+assert(resIcone.headers.get('Content-Type').includes('image/svg+xml'), 'Content-Type é image/svg+xml');
+const svgTexto = await resIcone.text();
+assert(svgTexto.includes('<svg') && svgTexto.includes('width="80"'), 'SVG gerado com dimensões corretas');
+
+// ─── 7. AUDITORIA ESTÁTICA: ZERO DADOS INVENTADOS ───
+console.log('\n--- 7. Auditoria de Código de Produção (Zero Mock ou Dados Fixos) ---');
 const arquivosProducao = ['clima-engine.js', 'worker.js', 'clima-pro.js'];
 const termosProibidos = [
   'CIDADES_CLIMA',

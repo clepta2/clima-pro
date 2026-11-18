@@ -171,6 +171,46 @@ export function traduzirSimbolo(simboloCompleto) {
   return SIMBOLOS_PT[base] || null;
 }
 
+export function renderizarIconeClimaSvg(simboloCompleto, tamanho = 64) {
+  const sym = String(simboloCompleto || 'clearsky').toLowerCase();
+  const isNight = sym.includes('night');
+  const base = sym.replace(/_(day|night|polartwilight)$/i, '');
+  const px = Math.max(24, Math.min(512, Number(tamanho) || 64));
+
+  // Elementos vetoriais componentes
+  const sol = '<circle cx="32" cy="32" r="14" fill="#f59e0b"/><g stroke="#f59e0b" stroke-width="3" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="13.6" y1="13.6" x2="17.8" y2="17.8"/><line x1="46.2" y1="46.2" x2="50.4" y2="50.4"/><line x1="13.6" y1="50.4" x2="17.8" y2="46.2"/><line x1="46.2" y1="17.8" x2="50.4" y2="13.6"/></g>';
+  const lua = '<path d="M38 14c-8.8 0-16 7.2-16 16 0 5.4 2.7 10.2 6.8 13.1-6.9-1.2-12.2-7.2-12.2-14.5C16.6 20.3 23.3 13.6 31.6 13.6c2.2 0 4.3.5 6.4 1.4z" fill="#94a3b8"/>';
+  const nuvem = '<path d="M46 42H18a10 10 0 0 1-1.3-19.9 14 14 0 0 1 27.2-3.8A11 11 0 0 1 46 42z" fill="#cbd5e1" opacity="0.95"/>';
+  const nuvemEscura = '<path d="M46 42H18a10 10 0 0 1-1.3-19.9 14 14 0 0 1 27.2-3.8A11 11 0 0 1 46 42z" fill="#64748b"/>';
+  const chuvaGotas = '<g stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="46" x2="20" y2="52"/><line x1="32" y1="46" x2="30" y2="52"/><line x1="42" y1="46" x2="40" y2="52"/></g>';
+  const raio = '<polygon points="30,42 24,51 29,51 27,58 35,48 30,48" fill="#fbbf24"/>';
+  const neblina = '<g stroke="#94a3b8" stroke-width="3" stroke-linecap="round"><line x1="16" y1="28" x2="48" y2="28"/><line x1="12" y1="36" x2="52" y2="36"/><line x1="18" y1="44" x2="46" y2="44"/></g>';
+  const neveFlocos = '<g fill="#e0f2fe"><circle cx="22" cy="49" r="2"/><circle cx="32" cy="49" r="2"/><circle cx="42" cy="49" r="2"/></g>';
+
+  let conteudo = sol;
+  if (base === 'clearsky') {
+    conteudo = isNight ? lua : sol;
+  } else if (base === 'fair' || base === 'partlycloudy') {
+    conteudo = `<g transform="translate(6,-4) scale(0.7)">${isNight ? lua : sol}</g>${nuvem}`;
+  } else if (base === 'cloudy') {
+    conteudo = `${nuvemEscura}`;
+  } else if (base.includes('thunder')) {
+    conteudo = `${nuvemEscura}${raio}`;
+  } else if (base.includes('snow')) {
+    conteudo = `${nuvem}${neveFlocos}`;
+  } else if (base.includes('sleet')) {
+    conteudo = `${nuvem}${chuvaGotas}${neveFlocos}`;
+  } else if (base.includes('rain')) {
+    conteudo = `${nuvemEscura}${chuvaGotas}`;
+  } else if (base === 'fog') {
+    conteudo = `${neblina}`;
+  } else {
+    conteudo = isNight ? lua : sol;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${px}" height="${px}" role="img" aria-label="${simboloCompleto}">${conteudo}</svg>`;
+}
+
 // ─── 3. CACHE E CONSUMO DO MET NORWAY LOCATIONFORECAST ───
 const cacheMemoria = new Map();
 const voosAtivos = new Map();
