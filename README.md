@@ -1,4 +1,4 @@
-﻿# ⛅ Clima & Previsão do Tempo Pro API • 5.571 Municípios IBGE & MET Norway
+# ⛅ Clima & Previsão do Tempo Pro API • 5.571 Municípios IBGE & MET Norway
 
 > **API e SDK de Previsão Meteorológica Oficial para todos os 5.571 municípios do Brasil (IBGE) integrada diretamente ao MET Norway Locationforecast 2.0 (CC BY 4.0). Zero dados simulados ou inventados na borda Cloudflare Anycast.**
 
@@ -78,3 +78,11 @@ node test.js
 ## 📄 Licença
 
 Distribuído sob licença **MIT**.
+
+## Estado e fonte (2026-12-15)
+
+- Fonte de previsão: MET Norway Locationforecast 2.0 (CC BY 4.0), com
+  atribuição e cache respeitando `Expires`/`If-Modified-Since`; municípios
+  IBGE embarcados no repositório. Sem chave obrigatória; cota gratuita por
+  IP (chave enviada é ignorada e não eleva plano); escrita recusada (405).
+- Worker ainda não publicado em conta Cloudflare localizada nesta data.
