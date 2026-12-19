@@ -6,7 +6,7 @@
 [![Infra](https://img.shields.io/badge/Infra-Cloudflare%20Workers%20Anycast-orange.svg)](#)
 [![Fonte](https://img.shields.io/badge/Fonte-MET%20Norway%20CC%20BY%204.0-blue.svg)](#)
 [![IBGE](https://img.shields.io/badge/IBGE-5.571%20Municípios-green.svg)](#)
-[![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+[![License: Proprietary](https://img.shields.io/badge/License-Propriet%C3%A1ria-red.svg)](LICENSE)
 
 ---
 
@@ -77,7 +77,7 @@ node test.js
 
 ## 📄 Licença
 
-Distribuído sob licença **MIT**.
+Proprietária — todos os direitos reservados. Veja [LICENSE](LICENSE). Copyright (c) 2026 clepta2.
 
 ## Estado e fonte (2026-12-15)
 
